@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk calculator — 12 rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1E1818;--panel:#272020;--line:#3a3132;--ink:#F2E6E6;--mute:#a89c9d;--red:#D2282C;--pink:#DCA6B2}
+:root[data-theme=light]{color-scheme:light;--bg:#F4E9E9;--panel:#fff;--line:#e0d2d3;--ink:#1E1818;--mute:#6d6263;--red:#C2181D;--pink:#9b4a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-size:21px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 10px}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:end;margin-bottom:22px}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.big{font-size:clamp(40px,8vw,64px);font-weight:800;line-height:1;color:var(--red)}
+</style>
+<section class="top">
+  <div>
+    <h1>Put your own numbers through the 12 rules</h1>
+    <p class="mute">Companion to “The greatest trader in history was wrong 49% of the time.” Everything runs in your browser. Educational only, not investment advice.</p>
+  </div>
+  <div class="hero">
+    <div class="mute">If you're completely wrong on this trade, you lose</div>
+    <div class="big" id="heroLoss">$200</div>
+    <div class="mute" id="heroLine">1.0% of a $20,000 account. You're still here tomorrow.</div>
+  </div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,textarea{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 11px;min-height:44px}
+input:focus,textarea:focus{outline:2px solid var(--pink);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;flex-wrap:wrap}
+.kv b{font-size:19px}
+.bad{color:var(--red)} .ok{color:var(--ink)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0 8px}
+.bar i{display:block;height:100%;background:var(--red)}
+.rule{font-size:13px;color:var(--pink);margin-bottom:2px}
+ul.flags{margin:8px 0 0;padding-left:18px} ul.flags li{color:var(--red);margin:3px 0}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;margin-top:8px}
+button:focus-visible{outline:2px solid var(--pink)}
+</style>
+<section class="grid">
+  <div class="card">
+    <div class="rule">Rule 5</div>
+    <h2>Position size from your stop</h2>
+    <label for="acct">Account size ($)</label><input id="acct" type="number" inputmode="decimal" value="20000">
+    <label for="riskPct">Risk per trade (%)</label><input id="riskPct" type="number" inputmode="decimal" step="0.1" value="1">
+    <div class="row">
+      <div><label for="entry">Entry price</label><input id="entry" type="number" inputmode="decimal" value="100"></div>
+      <div><label for="stop">Stop price</label><input id="stop" type="number" inputmode="decimal" value="95"></div>
+    </div>
+    <div class="out">
+      <div class="kv"><span>Units to buy</span><b id="units">40</b></div>
+      <div class="kv"><span>Position value</span><b id="posVal">$4,000</b></div>
+      <div class="kv"><span>Loss if the stop hits</span><b id="lossAtStop">$200</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rule">Rule 1 · Rule 5</div>
+    <h2>Your edge and how hard to bet it</h2>
+    <div class="row">
+      <div><label for="win">Win rate (%)</label><input id="win" type="number" inputmode="decimal" step="0.01" value="50.75"></div>
+      <div><label for="payoff">Avg win ÷ avg loss</label><input id="payoff" type="number" inputmode="decimal" step="0.05" value="1"></div>
+    </div>
+    <label for="trades">Number of trades</label><input id="trades" type="number" inputmode="numeric" value="10000">
+    <div class="out">
+      <div class="kv"><span>Expectancy per trade</span><b id="exp">+0.015 R</b></div>
+      <div class="kv"><span>Chance you're ahead after these trades</span><b id="ahead">93%</b></div>
+      <div class="bar"><i id="aheadBar" style="width:93%"></i></div>
+      <div class="kv"><span>Kelly fraction</span><b id="kelly">1.5%</b></div>
+      <div class="kv"><span>Half-Kelly (most keep to this or less)</span><b id="halfKelly">0.75%</b></div>
+      <p class="mute" id="edgeNote"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rule">Rule 6 · Rule 7</div>
+    <h2>Leverage and the way back</h2>
+    <div class="row">
+      <div><label for="lev">Effective leverage (x)</label><input id="lev" type="number" inputmode="decimal" value="25"></div>
+      <div><label for="dd">A loss of (%)</label><input id="dd" type="number" inputmode="decimal" value="50"></div>
+    </div>
+    <div class="out">
+      <div class="kv"><span>Move that erases your account</span><b id="wipe" class="bad">4%</b></div>
+      <div class="bar"><i id="wipeBar" style="width:4%"></i></div>
+      <div class="kv"><span>Gain needed to get back to even</span><b id="recover" class="bad">+100%</b></div>
+      <div class="kv"><span>Years at 10% a year to recover</span><b id="years">7.3</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rule">Rule 10</div>
+    <h2>Is this track record too smooth?</h2>
+    <label for="rets">Monthly returns in %, separated by commas or spaces</label>
+    <textarea id="rets" rows="4">1.2 0.9 1.1 1.0 -0.2 1.3 0.8 1.1 1.4 0.9 1.0 1.2</textarea>
+    <button id="sampleReal" type="button">Load a noisy example</button>
+    <div class="out">
+      <div class="kv"><span>Positive months</span><b id="pos">92%</b></div>
+      <div class="kv"><span>Annualised Sharpe</span><b id="sharpe">—</b></div>
+      <div class="kv"><span>Max drawdown</span><b id="mdd">—</b></div>
+      <ul class="flags" id="flags"></ul>
+      <p class="mute">Example numbers are made up. Paste a real manager's monthly returns to test them. A broad stock index rises in roughly 6 months out of 10.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{margin-top:22px;color:var(--mute);font-size:14px}
+footer a{color:var(--pink)}
+</style>
+<footer>
+  <p>Formulas: units = equity × risk% ÷ |entry − stop| · E = p·b − (1 − p) · Kelly f* = p − (1 − p)/b · wipe-out move = 1 / leverage · gain needed = L / (1 − L). Chance of being ahead uses the normal approximation to the binomial.</p>
+  <p>Check anyone who sells you an investment: <a href="https://brokercheck.finra.org" target="_blank" rel="noopener">FINRA BrokerCheck</a> · <a href="https://www.investor.gov/protect-your-investments/fraud/types-fraud/ponzi-scheme" target="_blank" rel="noopener">Investor.gov red flags</a></p>
+</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value);
+const usd=x=>isFinite(x)?'$'+Math.round(x).toLocaleString('en-US'):'—';
+const pct=(x,d=1)=>isFinite(x)?(x*100).toFixed(d).replace(/\.0+$/,'')+'%':'—';
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+
+function size(){
+  const a=num('acct'),r=num('riskPct')/100,e=num('entry'),s=num('stop');
+  const loss=a*r,per=Math.abs(e-s),u=per>0?loss/per:NaN;
+  $('units').textContent=isFinite(u)?(Math.round(u*100)/100).toLocaleString('en-US'):'—';
+  $('posVal').textContent=usd(u*e);
+  $('lossAtStop').textContent=usd(loss);
+  $('heroLoss').textContent=usd(loss);
+  const safe=r<=0.02;
+  $('heroLine').textContent=isFinite(loss)?`${pct(r)} of a ${usd(a)} account. `+(safe?"You're still here tomorrow.":"That's a big bite if you're wrong several times in a row."):'';
+  $('heroLoss').className='big'+(safe?'':' bad');
+}
+function edge(){
+  const p=num('win')/100,b=num('payoff'),n=Math.max(1,Math.round(num('trades')));
+  const E=p*b-(1-p);
+  $('exp').textContent=isFinite(E)?(E>=0?'+':'')+E.toFixed(3)+' R':'—';
+  $('exp').className=E>0?'ok':'bad';
+  // per-trade result: +b with p, -1 with 1-p
+  const mu=n*E,sd=Math.sqrt(n*p*(1-p))*(b+1);
+  const ahead=sd>0?0.5*(1+erf(mu/(sd*Math.SQRT2))):NaN;
+  $('ahead').textContent=pct(ahead,ahead>0.999?2:0);
+  $('aheadBar').style.width=(isFinite(ahead)?ahead*100:0)+'%';
+  const k=p-(1-p)/b;
+  $('kelly').textContent=k>0?pct(k,2):'0% (no edge)';
+  $('halfKelly').textContent=k>0?pct(k/2,2):'0%';
+  $('edgeNote').textContent=E<=0?'Negative or zero expectancy: no position size fixes this. Fix the edge first.':`At ${n.toLocaleString('en-US')} trades this edge is ${ahead>0.9?'close to a law':'still mostly noise'}.`;
+}
+function lev(){
+  const L=num('lev'),d=num('dd')/100;
+  const w=L>0?1/L:NaN;
+  $('wipe').textContent=pct(w,w<0.1?1:0);
+  $('wipeBar').style.width=Math.min(100,(w||0)*100)+'%';
+  const g=d<1&&d>=0?d/(1-d):NaN;
+  $('recover').textContent=isFinite(g)?'+'+(g*100).toFixed(0)+'%':'—';
+  const yrs=isFinite(g)&&g>0?Math.log(1+g)/Math.log(1.1):0;
+  $('years').textContent=isFinite(g)?yrs.toFixed(1):'—';
+}
+function smooth(){
+  const r=$('rets').value.split(/[\s,;]+/).map(Number).filter(x=>isFinite(x)).map(x=>x/100);
+  const fl=$('flags');fl.textContent='';
+  if(r.length<6){$('pos').textContent='—';$('sharpe').textContent='—';$('mdd').textContent='—';const li=document.createElement('li');li.textContent='Paste at least 6 months.';fl.append(li);return}
+  const n=r.length,m=r.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(r.reduce((a,x)=>a+(x-m)**2,0)/(n-1));
+  const pos=r.filter(x=>x>0).length/n;
+  let eq=1,peak=1,mdd=0;for(const x of r){eq*=1+x;peak=Math.max(peak,eq);mdd=Math.max(mdd,1-eq/peak)}
+  const sh=sd>0?m/sd*Math.sqrt(12):Infinity;
+  let lag=0;if(sd>0){for(let i=1;i<n;i++)lag+=(r[i]-m)*(r[i-1]-m);lag/=((n-1)*sd*sd)}
+  $('pos').textContent=pct(pos,0);$('sharpe').textContent=isFinite(sh)?sh.toFixed(1):'∞';$('mdd').textContent=pct(mdd,1);
+  const f=[];
+  if(pos>0.9)f.push(`${pct(pos,0)} of months positive`);
+  if(sh>2.5)f.push(`Sharpe ${isFinite(sh)?sh.toFixed(1):'∞'} with almost no losing streaks`);
+  if(mdd<0.03)f.push(`max drawdown only ${pct(mdd,1)}`);
+  if(lag>0.3)f.push(`month-to-month autocorrelation ${lag.toFixed(2)}: returns may be smoothed`);
+  if(!f.length){const li=document.createElement('li');li.style.color='var(--ink)';li.textContent='No smoothness red flags. Still check the custodian, the auditor and registration.';fl.append(li)}
+  for(const t of f){const li=document.createElement('li');li.textContent=t;fl.append(li)}
+}
+function all(){size();edge();lev();smooth()}
+document.addEventListener('input',all);
+$('sampleReal').addEventListener('click',()=>{$('rets').value='3.1 -4.2 1.8 6.5 -2.9 0.4 -7.8 5.2 2.2 -1.1 4.9 -3.3 1.7 2.8 -5.6 3.9';all()});
+all();
+}
+</script>
+</body>
+</html>
