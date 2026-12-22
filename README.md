@@ -7,6 +7,7 @@ The math behind the article *"The greatest trader in history was wrong 49% of th
 | File | What it does |
 |---|---|
 | `ubo_survival_kit.py` | Plain Python 3, nothing to install. Expectancy, odds of being ahead, position size, Kelly, leverage wipe-out move, loss recovery, volatility drag, martingale ruin simulation and a too-smooth check for any track record. Run it and it prints every number in the article. |
+| [`PROMPTS.md`](PROMPTS.md) | 10 copy-paste prompts for Claude Opus 5.6 that check your trade, size, leverage and exposure before the market does. |
 | `calculator.html` | Interactive risk calculator. Open it in any browser and type your own numbers. |
 
 ## Run it
